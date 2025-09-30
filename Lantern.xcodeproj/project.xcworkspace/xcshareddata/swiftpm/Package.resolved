@@ -1,0 +1,14 @@
+{
+  "originHash" : "014774d7d3d114657b37d5468bc3ec5eeb9269f602cea3ffd602137322e35d0b",
+  "pins" : [
+    {
+      "identity" : "darwinnotify-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/leptos-null/DarwinNotify-Swift",
+      "state" : {
+        "revision" : "06d342fed687e29676a99f91a9165aba120a6441"
+      }
+    }
+  ],
+  "version" : 3
+}
