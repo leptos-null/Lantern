@@ -18,6 +18,8 @@ struct SingleNotificationObserverView<NameView: View>: View {
     @Environment(\.modelContext) private var modelContext
     
     var body: some View {
+        let notificationName = notificationObserver.notificationName
+        
         Form {
             Section {
                 nameContent()
@@ -48,10 +50,9 @@ struct SingleNotificationObserverView<NameView: View>: View {
         }
         .animation(.default, value: notificationObserver.stateObservations?.map { $0.map(\.id) })
         .formStyle(.grouped)
-        .navigationTitle(notificationObserver.notificationName)
+        .navigationTitle(notificationName.isEmpty ? "New" : notificationName)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                let notificationName = notificationObserver.notificationName
                 let starredNotification = starredNotifications.first { note in
                     note.name == notificationName
                 }

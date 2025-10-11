@@ -32,9 +32,13 @@ struct ContentView: View {
                                 .monospaced()
                         }
                     }
+                } header: {
+                    Label("Starred", systemImage: "star.fill")
+                        .symbolRenderingMode(.multicolor)
                 }
             }
             .animation(.default, value: starredNotifications)
+            .navigationTitle("Lantern")
         } detail: {
             switch selected {
             case .edit:
