@@ -8,18 +8,17 @@
 import SwiftUI
 
 struct EditNotificationView: View {
-    @Binding var starredNames: [String]
+    let starredNotifications: [StarredNotification]
     
     @State private var notificationObserver: SingleNotificationObserver = .init()
     
     var body: some View {
-        SingleNotificationObserverView(starredNames: $starredNames, notificationObserver: notificationObserver) {
+        SingleNotificationObserverView(starredNotifications: starredNotifications, notificationObserver: notificationObserver) {
             TextField("Name", text: $notificationObserver.notificationName)
         }
     }
 }
 
 #Preview {
-    @Previewable @State var starredNames: [String] = []
-    EditNotificationView(starredNames: $starredNames)
+    EditNotificationView(starredNotifications: [])
 }

@@ -6,17 +6,16 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct SingleNotificationObserverView<NameView: View>: View {
-    @Binding var starredNames: [String]
+    let starredNotifications: [StarredNotification]
     
     let notificationObserver: SingleNotificationObserver
     
     let nameContent: () -> NameView
     
-    private var isStarred: Bool {
-        starredNames.contains(notificationObserver.notificationName)
-    }
+    @Environment(\.modelContext) private var modelContext
     
     var body: some View {
         Form {
@@ -52,12 +51,18 @@ struct SingleNotificationObserverView<NameView: View>: View {
         .navigationTitle(notificationObserver.notificationName)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                let isStarred = self.isStarred
+                let notificationName = notificationObserver.notificationName
+                let starredNotification = starredNotifications.first { note in
+                    note.name == notificationName
+                }
+                
+                let isStarred: Bool = (starredNotification != nil)
                 Button(isStarred ? "Remove star" : "Add star", systemImage: isStarred ? "star.fill" : "star") {
-                    if isStarred {
-                        starredNames.removeAll(where: { $0 == notificationObserver.notificationName })
+                    if let starredNotification {
+                        modelContext.delete(starredNotification)
                     } else {
-                        starredNames.append(notificationObserver.notificationName)
+                        let newStar = StarredNotification(name: notificationName, starredDate: .now)
+                        modelContext.insert(newStar)
                     }
                 }
                 .symbolRenderingMode(.multicolor)
@@ -67,10 +72,9 @@ struct SingleNotificationObserverView<NameView: View>: View {
 }
 
 #Preview {
-    @Previewable @State var starredNames: [String] = []
     @Previewable @State var notificationObserver: SingleNotificationObserver = .init()
     
-    SingleNotificationObserverView(starredNames: $starredNames, notificationObserver: notificationObserver) {
+    SingleNotificationObserverView(starredNotifications: [], notificationObserver: notificationObserver) {
         TextField("Name", text: $notificationObserver.notificationName)
     }
 }

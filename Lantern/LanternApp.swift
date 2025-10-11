@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct LanternApp: App {
@@ -13,5 +14,8 @@ struct LanternApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: [
+            StarredNotification.self
+        ])
     }
 }

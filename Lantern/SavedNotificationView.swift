@@ -9,18 +9,18 @@ import SwiftUI
 
 struct SavedNotificationView: View {
     let name: String
-    @Binding var starredNames: [String]
+    let starredNotifications: [StarredNotification]
     
     @State private var notificationObserver: SingleNotificationObserver
     
-    init(name: String, starredNames: Binding<[String]>) {
+    init(name: String, starredNotifications: [StarredNotification]) {
         self.name = name
-        self._starredNames = starredNames
+        self.starredNotifications = starredNotifications
         _notificationObserver = .init(wrappedValue: .init(notificationName: name))
     }
     
     var body: some View {
-        SingleNotificationObserverView(starredNames: $starredNames, notificationObserver: notificationObserver) {
+        SingleNotificationObserverView(starredNotifications: starredNotifications, notificationObserver: notificationObserver) {
             LabeledContent("Name", value: notificationObserver.notificationName)
         }
         .onChange(of: name) { oldValue, newValue in
@@ -30,6 +30,5 @@ struct SavedNotificationView: View {
 }
 
 #Preview {
-    @Previewable @State var starredNames: [String] = []
-    SavedNotificationView(name: "null.leptos.Lantern.Preview", starredNames: $starredNames)
+    SavedNotificationView(name: "null.leptos.Lantern.Preview", starredNotifications: [])
 }

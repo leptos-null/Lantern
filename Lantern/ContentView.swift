@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
     enum Selection: Hashable {
@@ -13,8 +14,8 @@ struct ContentView: View {
         case saved(String)
     }
     
-    // TODO: persist across app launches
-    @State private var starredNames: [String] = []
+    @Query(sort: \StarredNotification.starredDate, order: .reverse) private var starredNotifications: [StarredNotification]
+    
     @State private var selected: Selection = .edit
     
     var body: some View {
@@ -26,20 +27,20 @@ struct ContentView: View {
                 }
                 
                 Section {
-                    ForEach(starredNames, id: \.self) { name in
-                        Text(name)
+                    ForEach(starredNotifications) { starredNotification in
+                        Text(starredNotification.name)
                             .monospaced()
-                            .id(Selection.saved(name))
+                            .id(Selection.saved(starredNotification.name))
                     }
                 }
             }
-            .animation(.default, value: starredNames)
+            .animation(.default, value: starredNotifications)
         } detail: {
             switch selected {
             case .edit:
-                EditNotificationView(starredNames: $starredNames)
+                EditNotificationView(starredNotifications: starredNotifications)
             case .saved(let name):
-                SavedNotificationView(name: name, starredNames: $starredNames)
+                SavedNotificationView(name: name, starredNotifications: starredNotifications)
             }
         }
     }
