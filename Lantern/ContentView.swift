@@ -17,7 +17,7 @@ struct ContentView: View {
     @Query(sort: \StarredNotification.starredDate, order: .reverse) private var starredNotifications: [StarredNotification]
     
     @State private var searchText: String = ""
-    @State private var selected: Selection? = .edit
+    @State private var selected: Set<Selection> = [.edit]
     
     @Environment(\.modelContext) private var modelContext
     
@@ -69,14 +69,25 @@ struct ContentView: View {
             .navigationTitle("Lantern")
             .searchable(text: $searchText)
         } detail: {
-            switch selected {
-            case .edit:
-                EditNotificationView(starredNotifications: starredNotifications)
-            case .saved(let name):
-                SavedNotificationView(name: name, starredNotifications: starredNotifications)
-            case nil:
-                ContentUnavailableView {
-                    Text("No selection")
+            if selected.count > 1 {
+                let names: [String] = selected.compactMap { selectedRow in
+                    switch selectedRow {
+                    case .edit: nil
+                    case .saved(let name): name
+                    }
+                }
+                
+                MultiNotificationObserverView(names: names)
+            } else {
+                switch selected.first {
+                case .edit:
+                    EditNotificationView(starredNotifications: starredNotifications)
+                case .saved(let name):
+                    SavedNotificationView(name: name, starredNotifications: starredNotifications)
+                case nil:
+                    ContentUnavailableView {
+                        Text("No selection")
+                    }
                 }
             }
         }

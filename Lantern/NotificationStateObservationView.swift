@@ -11,6 +11,8 @@ import DarwinNotify
 struct NotificationStateObservationView: View {
     let observation: NotificationStateObservation
     
+    var showName: Bool = false
+    
     private var reasonString: String {
         switch observation.reason {
         case .probe: "Checked"
@@ -23,6 +25,11 @@ struct NotificationStateObservationView: View {
             HStack(alignment: .bottom, spacing: 16) {
                 Text(observation.date, format: .dateTime.hour().minute().second().secondFraction(.fractional(4)))
                     .monospacedDigit()
+                
+                if showName {
+                    Text(observation.name.rawValue)
+                        .monospaced()
+                }
                 
                 Text(reasonString)
                     .font(.footnote)
