@@ -15,6 +15,10 @@ struct EditNotificationView: View {
     var body: some View {
         SingleNotificationObserverView(starredNotifications: starredNotifications, notificationObserver: notificationObserver) {
             TextField("Name", text: $notificationObserver.notificationName)
+                .autocorrectionDisabled()
+#if !os(macOS)
+                .textInputAutocapitalization(.never)
+#endif
         }
     }
 }
