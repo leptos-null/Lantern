@@ -18,6 +18,8 @@ struct ContentView: View {
     
     @State private var selected: Selection? = .edit
     
+    @Environment(\.modelContext) private var modelContext
+    
     var body: some View {
         NavigationSplitView {
             List(selection: $selected) {
@@ -25,16 +27,25 @@ struct ContentView: View {
                     Label("New", systemImage: "pencil")
                 }
                 
-                Section {
-                    ForEach(starredNotifications) { starredNotification in
-                        NavigationLink(value: Selection.saved(starredNotification.name)) {
-                            Text(starredNotification.name)
-                                .monospaced()
+                if !starredNotifications.isEmpty {
+                    Section {
+                        ForEach(starredNotifications) { starredNotification in
+                            NavigationLink(value: Selection.saved(starredNotification.name)) {
+                                Text(starredNotification.name)
+                                    .monospaced()
+                            }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                // use `swipeActions` instead of `onDelete` since there are other items in this List.
+                                // `onDelete` provides indices relative to the entire List, so we'd have to offset those other items.
+                                Button("Delete", systemImage: "trash", role: .destructive) {
+                                    modelContext.delete(starredNotification)
+                                }
+                            }
                         }
+                    } header: {
+                        Label("Starred", systemImage: "star.fill")
+                            .symbolRenderingMode(.multicolor)
                     }
-                } header: {
-                    Label("Starred", systemImage: "star.fill")
-                        .symbolRenderingMode(.multicolor)
                 }
             }
             .animation(.default, value: starredNotifications)
