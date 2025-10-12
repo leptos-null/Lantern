@@ -68,6 +68,12 @@ struct ContentView: View {
             .animation(.default, value: filteredNotifications)
             .navigationTitle("Lantern")
             .searchable(text: $searchText)
+            .toolbar {
+                // if we read `@Environment(\.editMode)` in `ContentView`, the value isn't what we expect
+                // (evidently, because the value is set lower in the View hierarchy),
+                // so we need a child view to read the value.
+                EditButtonIfEditing()
+            }
         } detail: {
             if selected.count > 1 {
                 let names: [String] = selected.compactMap { selectedRow in
@@ -91,5 +97,19 @@ struct ContentView: View {
                 }
             }
         }
+    }
+}
+
+private struct EditButtonIfEditing: View {
+#if !os(macOS)
+    @Environment(\.editMode) private var editMode
+#endif
+    
+    var body: some View {
+#if !os(macOS)
+        if editMode?.wrappedValue.isEditing == true {
+            EditButton()
+        }
+#endif
     }
 }
