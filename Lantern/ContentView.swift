@@ -16,40 +16,58 @@ struct ContentView: View {
     
     @Query(sort: \StarredNotification.starredDate, order: .reverse) private var starredNotifications: [StarredNotification]
     
+    @State private var searchText: String = ""
     @State private var selected: Selection? = .edit
     
     @Environment(\.modelContext) private var modelContext
     
     var body: some View {
         NavigationSplitView {
-            List(selection: $selected) {
-                NavigationLink(value: Selection.edit) {
-                    Label("New", systemImage: "pencil")
+            let searchText = self.searchText
+            let isFiltering = !searchText.isEmpty
+            let filteredNotifications = !isFiltering
+                ? starredNotifications
+                : starredNotifications.filter { starredNotification in
+                    starredNotification.name.localizedCaseInsensitiveContains(searchText)
                 }
-                
-                if !starredNotifications.isEmpty {
-                    Section {
-                        ForEach(starredNotifications) { starredNotification in
-                            NavigationLink(value: Selection.saved(starredNotification.name)) {
-                                Text(starredNotification.name)
-                                    .monospaced()
-                            }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                // use `swipeActions` instead of `onDelete` since there are other items in this List.
-                                // `onDelete` provides indices relative to the entire List, so we'd have to offset those other items.
-                                Button("Delete", systemImage: "trash", role: .destructive) {
-                                    modelContext.delete(starredNotification)
-                                }
+            
+            Group {
+                if isFiltering, filteredNotifications.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                } else {
+                    List(selection: $selected) {
+                        if !isFiltering {
+                            NavigationLink(value: Selection.edit) {
+                                Label("New", systemImage: "pencil")
                             }
                         }
-                    } header: {
-                        Label("Starred", systemImage: "star.fill")
-                            .symbolRenderingMode(.multicolor)
+                        
+                        if !starredNotifications.isEmpty {
+                            Section {
+                                ForEach(filteredNotifications) { starredNotification in
+                                    NavigationLink(value: Selection.saved(starredNotification.name)) {
+                                        Text(starredNotification.name)
+                                            .monospaced()
+                                    }
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                        // use `swipeActions` instead of `onDelete` since there are other items in this List.
+                                        // `onDelete` provides indices relative to the entire List, so we'd have to offset those other items.
+                                        Button("Delete", systemImage: "trash", role: .destructive) {
+                                            modelContext.delete(starredNotification)
+                                        }
+                                    }
+                                }
+                            } header: {
+                                Label("Starred", systemImage: "star.fill")
+                                    .symbolRenderingMode(.multicolor)
+                            }
+                        }
                     }
                 }
             }
-            .animation(.default, value: starredNotifications)
+            .animation(.default, value: filteredNotifications)
             .navigationTitle("Lantern")
+            .searchable(text: $searchText)
         } detail: {
             switch selected {
             case .edit:
